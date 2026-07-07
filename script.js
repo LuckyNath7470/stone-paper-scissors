@@ -36,25 +36,76 @@ function getUserChoice(){
     return winner;
 }
 // function to decide who wins
-function playGame(){
+// function playGame(){
+    //     for(let i = 1; i <= 5; i++){
+        //         let humanSelection = numberToString(getUserChoice());
+        //         let computerSelection = numberToString(getComputerChoice());
+        //     if(humanScore>computerScore) console.log("Congratulations! you won the game by " + humanScore +"-" + computerScore +".");
+        //     else if(humanScore<computerScore) console.log("Alas! you lost the game by " + computerScore + "-" + humanScore + ".");
+        //     else console.log("Game is draw!, refresh to play again.");
+        // }
+function playGame() {
     let humanScore = 0;
     let computerScore = 0;
-    for(let i = 1; i <= 5; i++){
-        let humanSelection = numberToString(getUserChoice());
-        let computerSelection = numberToString(getComputerChoice());
-        let winner = playRound(humanSelection,computerSelection);
-        if(winner=="human") {
-            console.log("Hurray! you are the winner of this round. You chosen "+ humanSelection + " and computer chosen "+ computerSelection + ".");
-            humanScore++;
-        }
-        else if(winner=="computer"){
-            console.log("Sorry! you lost this round. You chosen "+ humanSelection + " and computer chosen "+ computerSelection+". better lucky for next round.");
-            computerScore++;
-        }
-        else console.log("Game is draw both of you chosen " + computerSelection);
+    let gc = document.querySelector("div");
+
+    let status = document.createElement("p");
+    status.textContent = "First to 5 wins. Choose your move.";
+
+    let sbtn = document.createElement("button");
+    sbtn.textContent = "stone";
+
+    let vbtn = document.createElement("button");
+    vbtn.textContent = "paper";
+
+    let tbtn = document.createElement("button");
+    tbtn.textContent = "scissors";
+
+    gc.appendChild(status);
+    gc.appendChild(sbtn);
+    gc.appendChild(vbtn);
+    gc.appendChild(tbtn);
+
+    function updateStatus() {
+        status.textContent = `Score: You ${humanScore} - Computer ${computerScore}`;
     }
-    if(humanScore>computerScore) console.log("Congratulations! you won the game by " + humanScore +"-" + computerScore +".");
-    else if(humanScore<computerScore) console.log("Alas! you lost the game by " + computerScore + "-" + humanScore + ".");
-    else console.log("Game is draw!, refresh to play again.");
+
+    function endGame() {
+        let winnerText = humanScore === 5 ? "You won the game!" : "Computer won the game!";
+        status.textContent = `${winnerText} Final score ${humanScore}-${computerScore}.`;
+        sbtn.disabled = true;
+        vbtn.disabled = true;
+        tbtn.disabled = true;
+    }
+
+    function roundResult(humanChoice) {
+        if (humanScore === 5 || computerScore === 5) return;
+
+        let computerSelection = numberToString(getComputerChoice());
+        let winner = playRound(humanChoice, computerSelection);
+
+        if (winner === "human") {
+            console.log(`Hurray! You won this round. You chose ${humanChoice} and computer chose ${computerSelection}.`);
+            humanScore++;
+        } else if (winner === "computer") {
+            console.log(`Sorry! You lost this round. You chose ${humanChoice} and computer chose ${computerSelection}. Better luck next round.`);
+            computerScore++;
+
+        } else {
+            console.log(`Draw! Both chose ${computerSelection}.`);
+        }
+
+        updateStatus();
+
+        if (humanScore === 5 || computerScore === 5) {
+            endGame();
+        }
+    }
+
+    sbtn.addEventListener("click", () => roundResult("stone"));
+    vbtn.addEventListener("click", () => roundResult("paper"));
+    tbtn.addEventListener("click", () => roundResult("scissors"));
+
+    updateStatus();
 }
 playGame();
